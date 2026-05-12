@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventory Form</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .container { width: 100%; max-width: 480px; }
+    #loginOverlay {
+      background: rgba(0,0,0,0.5);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 380px;
+      padding: 2rem;
+    }
+    .login-box {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+    }
+    .login-box h3 { font-size: 20px; font-weight: 600; margin-bottom: 1.5rem; }
+    #inventoryForm {
+      display: none;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid #e0e0e0;
+    }
+    .form-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .form-header h3 { font-size: 18px; font-weight: 600; margin: 0; }
+    .logout-btn {
+      margin-left: auto;
+      font-size: 13px;
+      padding: 5px 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .logout-btn:hover { background: #f5f5f5; }
+    label { font-size: 13px; color: #666; display: block; margin-bottom: 6px; }
+    input[type="text"], input[type="tel"], input[type="password"], textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: Arial, sans-serif;
+      color: #222;
+      background: #fff;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: #4a90e2; }
+    textarea { resize: vertical; }
+    .field { margin-bottom: 1rem; }
+
+    /* PHOTO BUTTONS */
+    .photo-btns {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .photo-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px dashed #aaa;
+      border-radius: 8px;
+      background: #f9f9f9;
+      cursor: pointer;
+      font-size: 13px;
+      color: #555;
+      text-align: center;
+    }
+    .photo-btn:hover { background: #eef4ff; border-color: #4a90e2; color: #4a90e2; }
+
+    /* CAMERA MODAL */
+    #cameraModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+    #cameraModal video {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 12px;
+      border: 2px solid #fff;
+    }
+    .cam-btns {
+      display: flex;
+      gap: 12px;
+    }
+    .cam-capture {
+      padding: 12px 28px;
+      background: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .cam-capture:hover { background: #218838; }
+    .cam-close {
+      padding: 12px 28px;
+      background: #dc3545;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .cam-close:hover { background: #b02a37; }
+
+    #previewImg {
+      display: none;
+      margin-top: 10px;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    .retake-btn {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 16px;
+      border: 1px solid #aaa;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: #555;
+    }
+    .retake-btn:hover { background: #f5f5f5; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      background: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    .submit-btn:hover { background: #218838; }
+    .enter-btn {
+      width: 100%;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: 600;
+      background: #4a90e2;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.75rem;
+    }
+    .enter-btn:hover { background: #357abd; }
+    .error-msg { color: #dc3545; font-size: 13px; margin-top: 0.5rem; display: none; }
+    .success-msg {
+      display: none;
+      background: #d4edda;
+      color: #155724;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      margin-top: 0.75rem;
+    }
+
+    /* TABLE */
+    .table-section {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      margin-top: 2rem;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid #e0e0e0;
+    }
+    .table-section h3 { font-size: 18px; font-weight: 600; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { background: #4a90e2; color: #fff; padding: 10px 12px; text-align: left; }
+    td { padding: 10px 12px; border-bottom: 1px solid #eee; color: #333; vertical-align: middle; }
+    tr:hover td { background: #f9f9f9; }
+    .thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; }
+    .no-data { text-align: center; color: #aaa; font-size: 14px; padding: 1rem; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- LOGIN -->
+  <div id="loginOverlay">
+    <div class="login-box">
+      <h3>🔒 Login</h3>
+      <div class="field">
+        <label>User ID</label>
+        <input type="text" id="userId" placeholder="Enter User ID" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter Password" />
+      </div>
+      <p class="error-msg" id="loginError">Please enter User ID and Password.</p>
+      <button class="enter-btn" onclick="handleLogin()">Enter</button>
+    </div>
+  </div>
+
+  <!-- INVENTORY FORM -->
+  <div id="inventoryForm">
+    <div class="form-header">
+      <h3>📋 Inventory Entry</h3>
+      <button class="logout-btn" onclick="handleLogout()">Logout</button>
+    </div>
+    <div class="field">
+      <label>Name</label>
+      <input type="text" id="name" placeholder="Enter name" />
+    </div>
+    <div class="field">
+      <label>Client</label>
+      <input type="text" id="client" placeholder="Enter client name" />
+    </div>
+    <div class="field">
+      <label>Channel Part</label>
+      <input type="text" id="channelPart" placeholder="Enter channel part" />
+    </div>
+
+    <!-- PICTURE FIELD -->
+    <div class="field">
+      <label>Picture</label>
+      <div class="photo-btns">
+        <div class="photo-btn" onclick="document.getElementById('picUpload').click()">
+          📁 Upload Photo
+        </div>
+        <div class="photo-btn" onclick="openCamera()">
+          📷 Live Camera
+        </div>
+      </div>
+      <input type="file" id="picUpload" accept="image/*" style="display:none;" onchange="previewImage(event)" />
+      <img id="previewImg" />
+      <button class="retake-btn" id="retakeBtn" onclick="retakePhoto()">🔄 Retake</button>
+    </div>
+
+    <div class="field">
+      <label>Mobile No.</label>
+      <input type="tel" id="mobile" placeholder="Enter mobile number" />
+    </div>
+    <div class="field">
+      <label>Remarks</label>
+      <textarea id="remarks" rows="3" placeholder="Enter remarks..."></textarea>
+    </div>
+    <button class="submit-btn" onclick="handleSubmit()">✅ Submit</button>
+    <div class="success-msg" id="successMsg">Form submitted successfully!</div>
+  </div>
+
+</div>
+
+<!-- CAMERA MODAL -->
+<div id="cameraModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:999; align-items:center; justify-content:center; flex-direction:column; gap:16px;">
+  <video id="videoStream" autoplay playsinline style="width:100%; max-width:400px; border-radius:12px; border:2px solid #fff;"></video>
+  <canvas id="snapCanvas" style="display:none;"></canvas>
+  <div class="cam-btns">
+    <button class="cam-capture" onclick="capturePhoto()">📸 Capture</button>
+    <button class="cam-close" onclick="closeCamera()">✖ Close</button>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="table-section" id="tableSection">
+  <h3>📊 Submitted Records</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Client</th>
+        <th>Channel Part</th>
+        <th>Picture</th>
+        <th>Mobile No.</th>
+        <th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+      <tr><td colspan="7" class="no-data">No records yet.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  let records = [];
+  let currentImage = '';
+  let stream = null;
+
+  function handleLogin() {
+    const userId = document.getElementById('userId').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const err = document.getElementById('loginError');
+    if (userId && password) {
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('inventoryForm').style.display = 'block';
+      err.style.display = 'none';
+    } else {
+      err.style.display = 'block';
+    }
+  }
+
+  function handleLogout() {
+    document.getElementById('inventoryForm').style.display = 'none';
+    document.getElementById('loginOverlay').style.display = 'flex';
+    document.getElementById('userId').value = '';
+    document.getElementById('password').value = '';
+  }
+
+  // Upload se image
+  function previewImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        currentImage = e.target.result;
+        showPreview(currentImage);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function showPreview(src) {
+    const img = document.getElementById('previewImg');
+    img.src = src;
+    img.style.display = 'block';
+    document.getElementById('retakeBtn').style.display = 'inline-block';
+  }
+
+  function retakePhoto() {
+    currentImage = '';
+    document.getElementById('previewImg').style.display = 'none';
+    document.getElementById('previewImg').src = '';
+    document.getElementById('retakeBtn').style.display = 'none';
+    document.getElementById('picUpload').value = '';
+  }
+
+  // Camera open
+  function openCamera() {
+    const modal = document.getElementById('cameraModal');
+    modal.style.display = 'flex';
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(s => {
+        stream = s;
+        document.getElementById('videoStream').srcObject = s;
+      })
+      .catch(err => {
+        alert('Camera access denied ya available nahi hai!');
+        modal.style.display = 'none';
+      });
+  }
+
+  // Photo capture
+  function capturePhoto() {
+    const video = document.getElementById('videoStream');
+    const canvas = document.getElementById('snapCanvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    currentImage = canvas.toDataURL('image/png');
+    showPreview(currentImage);
+    closeCamera();
+  }
+
+  // Camera band
+  function closeCamera() {
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+    document.getElementById('cameraModal').style.display = 'none';
+  }
+
+  function handleSubmit() {
+    const name        = document.getElementById('name').value.trim();
+    const client      = document.getElementById('client').value.trim();
+    const channelPart = document.getElementById('channelPart').value.trim();
+    const mobile      = document.getElementById('mobile').value.trim();
+    const remarks     = document.getElementById('remarks').value.trim();
+
+    if (!name || !client || !mobile) {
+      alert('Please fill in Name, Client, and Mobile No.');
+      return;
+    }
+
+    records.push({ name, client, channelPart, mobile, remarks, image: currentImage });
+    renderTable();
+
+    document.getElementById('successMsg').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('name').value = '';
+      document.getElementById('client').value = '';
+      document.getElementById('channelPart').value = '';
+      document.getElementById('remarks').value = '';
+      document.getElementById('mobile').value = '';
+      retakePhoto();
+      setTimeout(() => document.getElementById('successMsg').style.display = 'none', 2000);
+    }, 1500);
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    document.getElementById('tableSection').style.display = 'block';
+    tbody.innerHTML = '';
+    records.forEach((r, i) => {
+      const imgHtml = r.image ? `<img src="${r.image}" class="thumb" />` : '—';
+      tbody.innerHTML += `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.name}</td>
+          <td>${r.client}</td>
+          <td>${r.channelPart || '—'}</td>
+          <td>${imgHtml}</td>
+          <td>${r.mobile}</td>
+          <td>${r.remarks || '—'}</td>
+        </tr>`;
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      const overlay = document.getElementById('loginOverlay');
+      if (overlay.style.display !== 'none') handleLogin();
+    }
+  });
+</script>
+
+</body>
+</html>
